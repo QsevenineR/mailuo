@@ -299,6 +299,20 @@ function sourceStage(url,n){
  if(nodeHas(n,url))return '本节点来源';
  const other=topic.nodes.find(v=>nodeHas(v,url));return other?'关联阶段 · '+other.title:'专题来源';
 }
+function analysisText(text,evidence){
+ const parts=[],used=new Map();
+ let end=0;
+ for(const match of (text||'').matchAll(/(?:材料|资料|来源|文献)\s*[#＃]?\s*[（(【\[]?\s*(\d+)\s*[）)】\]]?/gu)){
+   const item=evidence.find(e=>e.sourceIndex===Number(match[1])),source=topic.materials[item?.id];
+   if(!source?.title||!/^https?:\/\//i.test(source.url))return null;
+   const number=used.get(item.id)||used.size+1;
+   const label=used.has(item.id)?'['+number+']':'《'+source.title+'》['+number+']';
+   used.set(item.id,number);
+   parts.push(esc(text.slice(end,match.index)),'<a href="'+esc(source.url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a>');
+   end=match.index+match[0].length;
+ }
+ return parts.join('')+esc((text||'').slice(end));
+}
 function deepPanels(n){
  const scope=new Set(n.sourceIds||n.refs);
  const issues=issueList().slice().sort((a,b)=>Number(b.sides.some(s=>nodeHas(n,s.url)))-Number(a.sides.some(s=>nodeHas(n,s.url))));
@@ -307,8 +321,9 @@ function deepPanels(n){
  for(const card of topic.readerGuide?.deep?.[n.id]||[]){
    if(!card.evidence?.length||!card.evidence.every(e=>scope.has(e.id)&&topic.materials[e.id]))continue;
    const citations=card.evidence.map(e=>{seen.add(e.proof);return '<blockquote>'+esc(e.proof)+link(topic.materials[e.id])+'</blockquote>'}).join('');
-   const question=card.entryQuestion||card.q||'';
-   sections.push('<article class="analysis-pair">'+(question?'<div class="reader-bubble">'+esc(question)+'</div>':'')+'<div class="analysis-copy"><h3>'+esc(card.heading||'材料解读')+'</h3><p>'+esc(card.answer)+'</p>'+citations+'</div></article>');
+   const question=analysisText(card.entryQuestion||card.q,card.evidence);
+   const answer=analysisText(card.answer,card.evidence);
+   sections.push('<article class="analysis-pair">'+(question?'<div class="reader-bubble">'+question+'</div>':'')+'<div class="analysis-copy"><h3>'+(analysisText(card.heading,card.evidence)||'原文怎么说')+'</h3>'+(answer?'<p>'+answer+'</p>':'')+citations+'</div></article>');
  }
  const details=[];
  for(const id of [...new Set([...(n.featured||[]),...scope])]){
