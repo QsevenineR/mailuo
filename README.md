@@ -1,8 +1,12 @@
 # 脉络 · 看山手记
 
+![脉络参赛封面](脉络-参赛封面.jpg)
+
 脉络把散落在热榜、文章、视频和评论里的线索组织成可追踪的事件专题。读者在星图中发现专题，沿时间线切换阶段，在深挖模式里对照不同来源。
 
 [打开参赛作品](https://extended-thrush-d6fkwu8dbc413674-1318293405.ap-shanghai.app.tcloudbase.com/mailuo)
+
+星图和专题页右上角均可使用知乎登录。登录后可关注专题、查看进展提醒，也可在右上角退出登录。
 
 ## 从哪里读代码
 
@@ -32,7 +36,7 @@
 - MAILUO_COS_HOST：项目私有 COS 存储桶的主机名，形式为 bucket-appid.cos.region.myqcloud.com。函数执行角色需要相应对象的读写权限。
 - ZHIHU_ACCESS_SECRET：知乎搜索与开放平台数据调用凭证。
 - DEEPSEEK_API_KEY 和 ANALYSIS_MODEL：服务端分析与节点助手使用的模型配置。
-- ZHIHU_OAUTH_APP_ID、ZHIHU_OAUTH_APP_KEY、ZHIHU_OAUTH_REDIRECT_URI：启用登录时填写，回调地址须与平台登记值一致。
+- ZHIHU_OAUTH_APP_ID、ZHIHU_OAUTH_APP_KEY、ZHIHU_OAUTH_REDIRECT_URI：启用登录时填写。当前部署以作品首页的完整 HTTPS 地址作为回调，路径为 `/mailuo`，没有查询参数或末尾斜杠。请在知乎赛事后台登记同一地址。
 - 云端定时入口识别 mailuo-live-refresh 和 mailuo-update-queue 两个触发器名称。部署时按项目检索配额设置触发周期。
 
 公开构建从空数据开始。生产档案、原始评论快照、账号会话和历史展示页由运行环境管理。上线前先在独立环境验证同一触发器重复执行、回调授权以及真实检索的额度和返回值。

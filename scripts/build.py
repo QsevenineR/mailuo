@@ -6,7 +6,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MODULES = """cloud live topics phases research model evidence originals node-videos
 attitudes comment-sources reader-guide update-queue comment-basis timeline-repair
 node-coverage topic-worker progress follows""".split()
-ASSETS = ["discover.html", "explorer.html", "inbox.html", "field-cover.svg", "reading-themes.css"]
+ASSETS = ["discover.html", "explorer.html", "inbox.html", "field-cover.svg", "reading-themes.css", "favicon.png"]
 
 
 def build(destination):

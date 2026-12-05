@@ -3,7 +3,7 @@ const warm=new Map();
 const freshness=45000;
 function valid(url){
  return url.origin===self.location.origin && url.pathname===self.location.pathname &&
-        /^[a-f0-9]{16}$/.test(url.searchParams.get('topic')||'') && !url.searchParams.has('classic');
+        /^[a-f0-9]{16}$/.test(url.searchParams.get('topic')||'') && [...url.searchParams.keys()].length===1;
 }
 function read(url){
  const key=url.href, now=Date.now(), found=warm.get(key);

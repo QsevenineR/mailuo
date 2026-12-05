@@ -3,6 +3,8 @@
 !/.gitattributes
 !/.env.example
 !/README.md
+!/脉络-参赛封面.jpg
+!/脉络-项目图标.png
 !/.github/
 !/scripts/
 !/tests/
@@ -15,6 +17,7 @@ hotspot/*
 !hotspot/discover.html
 !hotspot/explorer.html
 !hotspot/inbox.html
+!hotspot/favicon.png
 !hotspot/evidence-contract.md
 backend/*
 !backend/*.py

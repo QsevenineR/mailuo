@@ -1,5 +1,11 @@
 <style>
-#mail-account{position:relative;flex:none;z-index:15;color:var(--reader-ink,#204266)}
+#mail-account{position:relative;display:flex;align-items:center;gap:6px;flex:none;z-index:15;color:var(--reader-ink,#204266)}
+#mail-login{display:inline-flex;align-items:center;min-height:34px;padding:0 12px;border-radius:8px;background:var(--reader-action,#205cb0);color:white;text-decoration:none;font:600 14px/1.2 system-ui;white-space:nowrap}
+#mail-login[hidden]{display:none}
+#mail-account [hidden]{display:none}
+#mail-account #mail-status{font:600 13px/1.3 system-ui;color:var(--reader-ink,#204266);white-space:nowrap}
+#mail-status::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#26815f;margin-right:5px}
+#mail-account #mail-logout{font:500 13px/1.3 system-ui;white-space:nowrap}
 #mail-bell,#mail-follow,.mail-action{border:1px solid var(--reader-line,#bdc9d7);background:var(--reader-input,white);color:var(--reader-action,#26578f);border-radius:8px;padding:6px 10px;font:inherit;cursor:pointer}
 #mail-bell{position:relative;display:grid;place-items:center;width:38px;height:38px}
 #mail-bell[data-unread]:after{content:"";position:absolute;top:4px;right:4px;width:9px;height:9px;border-radius:50%;background:#c52e37;border:2px solid white}
@@ -18,8 +24,14 @@
  const host=document.createElement('div');host.id='mail-account';
  host.innerHTML='<button id="mail-bell" type="button" aria-label="专题更新" aria-expanded="false" aria-controls="mail-list"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 16c2-2 2-4 2-6a5 5 0 0 1 10 0c0 2 0 4 2 6l1 1H4zM10 20a3 3 0 0 0 4 0"/></svg></button><div id="mail-list" hidden><strong>关注的专题更新</strong><div class="mail-items"></div><p role="status"></p><button class="mail-action" type="button"></button></div>';
  header.append(host);
+ const loginLink=document.createElement('a');loginLink.id='mail-login';loginLink.textContent='知乎登录';
+ host.prepend(loginLink);
+ const status=document.createElement('small');status.id='mail-status';status.textContent='知乎已登录';status.hidden=true;
+ const logout=document.createElement('button');logout.type='button';logout.id='mail-logout';logout.className='mail-action';logout.textContent='退出登录';logout.hidden=true;
+ host.prepend(status,logout);
  const bell=host.querySelector('#mail-bell'),list=host.querySelector('#mail-list'),items=list.querySelector('.mail-items'),msg=list.querySelector('p'),action=list.querySelector('.mail-action');
  const query=new URLSearchParams(location.search),id=query.get('topic'),follow=document.createElement('button');
+ loginLink.href=url('login',id?{topic:id}:{});
  follow.id='mail-follow';follow.type='button';if(id)document.querySelector('#intro')?.prepend(follow);
  const dialog=document.createElement('dialog');dialog.id='mail-dialog';dialog.setAttribute('aria-labelledby','mail-heading');
  dialog.innerHTML='<strong id="mail-heading">你关注的专题有新进展</strong><div class="mail-items"></div><button class="mail-action" type="button">稍后再看</button>';
@@ -28,7 +40,8 @@
  function open(value){clearTimeout(timer);list.hidden=!value;bell.setAttribute('aria-expanded',String(value))}
  function delayed(){timer=setTimeout(()=>{if(!host.matches(':hover')&&!host.contains(document.activeElement))open(false)},160)}
  bell.onclick=()=>open(list.hidden);
- host.onpointerenter=e=>{if(e.pointerType==='mouse')open(true)};
+ bell.onpointerenter=e=>{if(e.pointerType==='mouse')open(true)};
+ loginLink.onpointerenter=()=>open(false);
  host.onpointerleave=delayed;host.onfocusout=delayed;
  document.addEventListener('pointerdown',e=>{if(!host.contains(e.target))open(false)});
  host.onkeydown=e=>{if(e.key==='Escape'){open(false);bell.focus()}};
@@ -47,10 +60,12 @@
  }
  async function refresh(){
   state=await api('inbox');renderItems(items);
+  loginLink.hidden=state.signedIn||state.enabled===false;
+  status.hidden=logout.hidden=!state.signedIn;
   const unread=!!state.messages?.length;
   bell.toggleAttribute('data-unread',unread);bell.setAttribute('aria-label',unread?'专题更新，有未读消息':'专题更新');
   msg.textContent=state.signedIn?(unread?'':'关注的专题暂无新进展。'):(state.enabled?'登录后可接收关注专题的新进展。':'知乎登录暂未开放。');
-  action.hidden=!state.signedIn&&!state.enabled;action.textContent=state.signedIn?'退出登录':'知乎登录';
+  action.hidden=state.signedIn||!state.enabled;action.textContent='知乎登录';
   const on=state.following?.includes(id)||false;follow.textContent=on?'已关注':'关注专题';follow.setAttribute('aria-pressed',String(on));
  }
  function login(wantFollow){location.assign(url('login',{...(id?{topic:id}:{}),...(wantFollow?{follow:'1'}:{})}))}
@@ -60,7 +75,13 @@
   follow.disabled=true;
   try{await api(state.following.includes(id)?'unfollow':'follow',{topic:id},true);await refresh()}catch{open(true);msg.textContent='操作未完成，请重试。'}finally{follow.disabled=false}
  };
- action.onclick=async()=>{if(!state.signedIn)return login(false);try{await api('logout',{},true);await refresh()}catch{msg.textContent='退出失败，请重试。'}};
+ action.onclick=()=>login(false);
+ logout.onclick=async()=>{
+  logout.disabled=true;
+  try{await api('logout',{},true);await refresh();open(false);loginLink.focus()}
+  catch{open(true);msg.textContent='退出状态未确认，请刷新查看。'}
+  finally{logout.disabled=false}
+ };
  async function init(){
   await refresh();
   const result=query.get('login');

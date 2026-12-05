@@ -6,13 +6,14 @@ const page = fs.existsSync(__dirname+'/index.html')?assets('index.html'):null;
 const cache = new Map();
 let windowStart=Date.now(),requests=0;
 const themeStyles=assets('reading-themes.css');
+const favicon='<link rel="icon" type="image/png" href="data:image/png;base64,'+fs.readFileSync(__dirname+'/favicon.png').toString('base64')+'">';
 function themedPage(html){
  const picker='<select class="theme-picker" aria-label="页面风格"><option value="atlas">星图蓝</option><option value="journal">看山手记</option></select>';
  const init=`<script>(()=>{const root=document.documentElement;
  function select(value){root.dataset.edition=value==='atlas'?'atlas':'journal';const p=document.querySelector('.theme-picker');if(p)p.value=root.dataset.edition}
  function restore(){try{select(localStorage.getItem('mailuo-edition'))}catch{select('journal')}}
  restore();addEventListener('pageshow',restore);document.addEventListener('DOMContentLoaded',()=>{restore();document.querySelector('.theme-picker').onchange=e=>{select(e.target.value);try{localStorage.setItem('mailuo-edition',e.target.value)}catch{}}})})();</script>`;
- return html.replace('</style>',()=>themeStyles+'</style>'+init).replace('</header>',()=>picker+'</header>').replace('</html>',()=>assets('inbox.html')+'</html>');
+ return html.replace('</title>',()=>'</title>'+favicon).replace('</style>',()=>themeStyles+'</style>'+init).replace('</header>',()=>picker+'</header>').replace('</html>',()=>assets('inbox.html')+'</html>');
 }
 function reply(type,body,statusCode=200){if(type==='text/html')body=themedPage(body);return {isBase64Encoded:false,statusCode,headers:{'Content-Type':type+'; charset=utf-8','Cache-Control':'no-store'},body}}
 async function reviewSaved(topicId,videosOnly=false,attitudesOnly=false,guideOnly=false){
@@ -155,7 +156,8 @@ exports.main=async event=>{
  const method=event.httpMethod || event.requestContext?.httpMethod || 'GET';
  const accountQuery=event.queryStringParameters||event.queryString||{};
  const account=typeof accountQuery==='string'?Object.fromEntries(new URLSearchParams(accountQuery)):accountQuery;
- if(account.account){try{return await require('./follows').route(event,account.account,account)}catch{return {statusCode:503,headers:{'Cache-Control':'no-store'},body:'服务暂时不可用'}}}
+ const accountAction=account.account||(method==='GET' && (account.authorization_code||account.code||account.error||account.state)?'callback':null);
+ if(accountAction){try{return await require('./follows').route(event,accountAction,account)}catch{return {statusCode:503,headers:{'Cache-Control':'no-store'},body:'服务暂时不可用'}}}
  if(method==='GET'){
   const raw=event.queryStringParameters||event.queryString||{};
   const query=typeof raw==='string'?Object.fromEntries(new URLSearchParams(raw)):raw;
