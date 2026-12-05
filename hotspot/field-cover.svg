@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 270" fill="none">
+<defs>
+ <pattern id="dots" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#33758c" opacity=".19"/></pattern>
+ <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V6" stroke="#537c8f" opacity=".32"/></pattern>
+ <g id="tree"><path d="m0 0-11 20h6l-10 17h30L5 20h6Z" fill="#397b77"/><path d="M0 14v29" stroke="#28575b" stroke-width="2"/></g>
+ <g id="sheet"><path d="M0 0h43v51H0z" fill="#fffae6" stroke="#345d71" stroke-width="2"/><path d="M6 8h31v4H6zm0 10h13v13H6z" fill="#70b6ba"/><path d="M23 19h13m-13 6h13M6 37h30m-30 6h22" stroke="#4c7180" stroke-width="2"/></g>
+</defs>
+<path fill="#e0f1f3" d="M0 0h600v270H0z"/><path fill="url(#dots)" d="M0 0h600v270H0z"/>
+<circle cx="472" cy="73" r="42" fill="#ffda81"/><path d="M55 88q10-19 25-11 9-24 32-15 14 2 19 20h27M328 42q7-13 21-9 9-17 22-10 8 2 12 12h24" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+<path d="m0 214 100-62 36 22 108-88 33 28 42-30 67 60 61-34 153 72v88H0" fill="#a8cccf"/><path d="m147 167 97-81 32 28-29-11-9 17-8-4Z" fill="#eef7f5"/>
+<path d="M0 201q70-61 153-14t153-22q76-54 153-5t141-3v113H0" fill="#71ada6"/>
+<path d="M0 228q80-42 158-12t183-10q84-48 164-15t95-15v94H0" fill="#428980"/>
+<path d="M0 235q90-38 175-4t179-7q76-27 146-13t100-4v63H0" fill="#d9d8a9"/><path d="M0 235q90-38 175-4t179-7q76-27 146-13t100-4v63H0" fill="url(#hatch)"/>
+<use href="#tree" transform="translate(75 167) scale(.7)"/><use href="#tree" transform="translate(55 157)"/><use href="#tree" transform="translate(557 170) scale(.85)"/><use href="#tree" transform="translate(578 145) scale(1.22)"/>
+<path d="M18 145c69 6 67-71 130-66s45 49 10 43-3-76 65-74" stroke="#508394" stroke-width="2" stroke-dasharray="3 7" stroke-linecap="round"/>
+<use href="#sheet" transform="translate(206 30) rotate(-16)"/><use href="#sheet" transform="translate(140 83) rotate(17) scale(.53)"/>
+<g transform="translate(386 172)" stroke="#31515e" stroke-linejoin="round"><path d="m4 7-20 45m22-45 21 45M6 7v42" stroke-width="5"/><g transform="rotate(-22)"><path d="M-20-10h64v18h-64z" fill="#f4c876" stroke-width="3"/><path d="M33-12h14v22H33zM-27-7h9V5h-9z" fill="#517d86" stroke-width="3"/></g></g>
+</svg>

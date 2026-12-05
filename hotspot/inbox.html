@@ -1,0 +1,77 @@
+<style>
+#mail-account{position:relative;flex:none;z-index:15;color:var(--reader-ink,#204266)}
+#mail-bell,#mail-follow,.mail-action{border:1px solid var(--reader-line,#bdc9d7);background:var(--reader-input,white);color:var(--reader-action,#26578f);border-radius:8px;padding:6px 10px;font:inherit;cursor:pointer}
+#mail-bell{position:relative;display:grid;place-items:center;width:38px;height:38px}
+#mail-bell[data-unread]:after{content:"";position:absolute;top:4px;right:4px;width:9px;height:9px;border-radius:50%;background:#c52e37;border:2px solid white}
+#mail-list{position:absolute;right:0;top:100%;width:min(340px,90vw);max-height:62vh;overflow:auto;padding:16px;background:var(--reader-input,white);box-shadow:0 5px 20px #202d4040;border:1px solid var(--reader-line,#bbc5cd);border-radius:9px}
+#mail-list strong,#mail-dialog strong{display:block;font:600 17px/1.5 system-ui;color:inherit}
+.mail-items button{display:block;text-align:left;width:100%;padding:10px 0;border:0;border-bottom:1px solid #bbb8;background:none;font:inherit;color:inherit;cursor:pointer}
+.mail-items small{display:block;opacity:.8}
+#mail-follow{display:block;margin:6px 0 4px;font-size:14px}
+#mail-dialog{width:min(400px,90vw);max-height:75vh;border:0;border-radius:14px;padding:22px;background:var(--reader-input,white);color:var(--reader-ink,#234)}
+#mail-dialog::backdrop{background:#152b394a}
+@media(max-width:800px){header:has(#topic-switch) #mail-account{grid-area:1/5}html header:has(#topic-switch):has(#mail-account){grid-template-columns:auto minmax(0,1fr) auto auto auto;gap:3px}#mail-bell{width:32px;height:34px}#mail-list{position:fixed;top:48px;right:8px}}
+</style>
+<script>
+(()=>{
+ const header=document.querySelector('header');if(!header)return;
+ const host=document.createElement('div');host.id='mail-account';
+ host.innerHTML='<button id="mail-bell" type="button" aria-label="专题更新" aria-expanded="false" aria-controls="mail-list"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 16c2-2 2-4 2-6a5 5 0 0 1 10 0c0 2 0 4 2 6l1 1H4zM10 20a3 3 0 0 0 4 0"/></svg></button><div id="mail-list" hidden><strong>关注的专题更新</strong><div class="mail-items"></div><p role="status"></p><button class="mail-action" type="button"></button></div>';
+ header.append(host);
+ const bell=host.querySelector('#mail-bell'),list=host.querySelector('#mail-list'),items=list.querySelector('.mail-items'),msg=list.querySelector('p'),action=list.querySelector('.mail-action');
+ const query=new URLSearchParams(location.search),id=query.get('topic'),follow=document.createElement('button');
+ follow.id='mail-follow';follow.type='button';if(id)document.querySelector('#intro')?.prepend(follow);
+ const dialog=document.createElement('dialog');dialog.id='mail-dialog';dialog.setAttribute('aria-labelledby','mail-heading');
+ dialog.innerHTML='<strong id="mail-heading">你关注的专题有新进展</strong><div class="mail-items"></div><button class="mail-action" type="button">稍后再看</button>';
+ document.body.append(dialog);dialog.querySelector('button').onclick=()=>dialog.close();
+ let state={},timer;
+ function open(value){clearTimeout(timer);list.hidden=!value;bell.setAttribute('aria-expanded',String(value))}
+ function delayed(){timer=setTimeout(()=>{if(!host.matches(':hover')&&!host.contains(document.activeElement))open(false)},160)}
+ bell.onclick=()=>open(list.hidden);
+ host.onpointerenter=e=>{if(e.pointerType==='mouse')open(true)};
+ host.onpointerleave=delayed;host.onfocusout=delayed;
+ document.addEventListener('pointerdown',e=>{if(!host.contains(e.target))open(false)});
+ host.onkeydown=e=>{if(e.key==='Escape'){open(false);bell.focus()}};
+ function url(name,params={}){return location.pathname+'?'+new URLSearchParams({account:name,...params})}
+ async function api(name,params={},post=false){
+  const r=await fetch(url(name,params),post?{method:'POST',headers:{'X-Mailuo-Action':'1'}}:{cache:'no-store'});
+  if(!r.ok)throw Error();return r.json()
+ }
+ function renderItems(container){
+  container.replaceChildren();
+  for(const m of state.messages||[]){
+   const b=document.createElement('button'),s=document.createElement('small');b.type='button';b.textContent=m.title;s.textContent=m.progressTitle;b.append(s);
+   b.onclick=async()=>{try{await api('read',{topic:m.id,at:m.at},true);location.assign(location.pathname+'?topic='+encodeURIComponent(m.id)+'#'+encodeURIComponent(m.node))}catch{b.disabled=false;msg.textContent='暂时无法打开，请重试。'}};
+   container.append(b)
+  }
+ }
+ async function refresh(){
+  state=await api('inbox');renderItems(items);
+  const unread=!!state.messages?.length;
+  bell.toggleAttribute('data-unread',unread);bell.setAttribute('aria-label',unread?'专题更新，有未读消息':'专题更新');
+  msg.textContent=state.signedIn?(unread?'':'关注的专题暂无新进展。'):(state.enabled?'登录后可接收关注专题的新进展。':'知乎登录暂未开放。');
+  action.hidden=!state.signedIn&&!state.enabled;action.textContent=state.signedIn?'退出登录':'知乎登录';
+  const on=state.following?.includes(id)||false;follow.textContent=on?'已关注':'关注专题';follow.setAttribute('aria-pressed',String(on));
+ }
+ function login(wantFollow){location.assign(url('login',{...(id?{topic:id}:{}),...(wantFollow?{follow:'1'}:{})}))}
+ follow.textContent='关注专题';
+ follow.onclick=async()=>{
+  if(!state.signedIn){if(state.enabled)login(true);else open(true);return}
+  follow.disabled=true;
+  try{await api(state.following.includes(id)?'unfollow':'follow',{topic:id},true);await refresh()}catch{open(true);msg.textContent='操作未完成，请重试。'}finally{follow.disabled=false}
+ };
+ action.onclick=async()=>{if(!state.signedIn)return login(false);try{await api('logout',{},true);await refresh()}catch{msg.textContent='退出失败，请重试。'}};
+ async function init(){
+  await refresh();
+  const result=query.get('login');
+  if(!result)return;
+  if(result==='welcome'&&state.signedIn){
+   if(query.get('follow')==='1'&&id){await api('follow',{topic:id},true);await refresh()}
+   if(state.messages.length){renderItems(dialog.querySelector('.mail-items'));dialog.showModal()}
+  }else{open(true);msg.textContent='登录未完成，可以重新授权。'}
+  const clean=new URL(location.href);clean.searchParams.delete('login');clean.searchParams.delete('follow');history.replaceState(history.state,'',clean);
+ }
+ init().catch(()=>{msg.textContent='消息暂时无法加载。';action.hidden=true});
+ addEventListener('pageshow',e=>{if(e.persisted)refresh().catch(()=>{})});
+})();
+</script>

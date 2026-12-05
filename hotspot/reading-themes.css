@@ -1,0 +1,199 @@
+/* A field notebook: illustrated jacket, chapter rail, and a continuous reading sheet. */
+body:has(.folio-index){--navy:#18394b;--blue:#226597;--rule:#d6e0de;background-color:#edf2ef;background-image:repeating-radial-gradient(ellipse at -16vw 34vh,transparent 0 27px,#698e8612 28px 29px,transparent 30px 43px);color:var(--navy)}
+body:has(.folio-index) main{max-width:1520px;margin:auto;padding-inline:clamp(14px,4vw,72px)}
+body:has(.folio-index) header{background:#fffcf4;border-bottom:2px solid #294957}
+.hero:has(.hero-copy){display:grid;grid-template-columns:minmax(0,1.45fr) minmax(240px,1fr);background:#fffaf0;color:#18394b;border:1px solid #c7d5d0;border-radius:18px 18px 5px 5px;box-shadow:0 4px 0 #d2dfd9;overflow:hidden}
+.hero .hero-copy{display:contents}
+.hero #stamp{grid-area:1/1;color:#46677a;align-self:end;margin:25px 30px 0}
+.hero h1#title{grid-area:2/1;align-self:center;margin:12px 30px 26px;color:#173e52;max-width:30em;line-height:1.32;font-size:clamp(25px,2.7vw,45px);text-wrap:pretty}
+.hero .art{grid-area:1/2/3/3;position:relative;inset:auto;align-self:stretch;width:auto;height:auto;min-height:190px;background:#e0f1f3 url("?asset=field-cover") center bottom/cover no-repeat;clip-path:polygon(6% 0,100% 0,100% 100%,0 100%)}
+.hero .art :is(.orbit,.note,.spark){display:none}
+.hero .art img{bottom:9%;right:40%;height:51%;filter:drop-shadow(1px 3px 1px #32534d40);transform:none}
+.hero #intro{grid-column:1/-1;background:#fffdf7;border-top:1px dashed #aec2bd;padding:15px 26px;margin:0;min-width:0}
+.hero #intro h2{color:#35616e}.hero #intro #topicSummary{color:#2b4553;background:none;border:none;padding:0}
+body:has(.folio-index) nav[aria-label="阅读模式"]{margin:19px 0 0;gap:0;border:0;border-radius:0;background:transparent}
+nav[aria-label="阅读模式"] button{border:1px solid #bfcfc9;border-radius:10px 16px 0 0;padding:9px 20px;background:#e0eae5;color:#385764}
+nav[aria-label="阅读模式"] button[aria-pressed=true]{background:#fffdf8;color:#164f79;border-bottom-color:#fffdf8}
+body:is(.exploring,.digging) .layout:has(.folio-index){display:grid;grid-template-columns:145px minmax(0,1fr);gap:clamp(14px,2vw,32px);padding:20px clamp(12px,2vw,30px);background:#fffdf8;border:1px solid #cbd9d2;border-radius:0 12px 14px 14px;align-items:start}
+.layout>.folio-index{display:block;position:sticky;top:76px;min-width:0;padding-top:8px}
+.folio-index h2{font-size:13px;letter-spacing:.14em;margin:0 0 12px;color:#536d76}
+#folio-links{border-left:2px solid #d0ddd5}#folio-links a{display:block;text-decoration:none;color:#285969;padding:9px 13px;font-size:15px}#folio-links a:hover,#folio-links a:focus-visible{background:#e8f1eb}
+body.digging .layout>aside{display:none}
+body:has(.folio-index) #cards{display:block}
+body:has(.folio-index) .layout .panel{border:none;border-bottom:1px solid #d2ddd6;border-radius:0;background:transparent;box-shadow:none;padding:18px 4px 24px;scroll-margin-top:76px}
+body:has(.folio-index) #cards .scroll{max-height:none;overflow:visible}
+body:has(.folio-index) #cards h2{font-size:22px;line-height:1.4;margin-bottom:16px}
+body:has(.folio-index) .card-icon{background:#e2ede6;color:#2e6b70;border-radius:9px 9px 3px 8px}
+body:has(.folio-index) .reader-bubble{background:#fff1b9;color:#463e25;border:1px solid #e7d698;border-radius:13px 13px 2px 11px}
+body:has(.folio-index) .issue-comparison article{background:#edf4f3;border-radius:3px 14px 14px 14px}
+body:has(.folio-index) .issue-comparison article+article{background:#f1f1f8}
+body:has(.folio-index) blockquote{background:transparent;border-left:3px solid #aec9ca}
+body:has(.folio-index) #assistant-panel{background:#edf4ef;padding:20px;border-radius:14px}
+@media(max-width:800px){
+ body:has(.folio-index) main{padding-inline:10px}
+ .hero:has(.hero-copy){grid-template-columns:minmax(0,1fr) 32%}
+ .hero #stamp{margin:12px 0 0 12px;font-size:10px}
+ .hero h1#title{margin:8px 4px 13px 12px;font-size:clamp(19px,5vw,25px)}
+ .hero .art{min-height:126px;background-position:64% bottom}
+ .hero .art img{height:47%;right:28%}
+ .hero #intro{padding:12px}
+ body:is(.digging,.exploring) .layout:has(.folio-index){display:block;padding:8px 12px}
+ .layout>.folio-index{display:none}
+ body:has(.folio-index) #cards h2{font-size:19px}
+}
+
+/* Separate reading modules from the surrounding desk in both editions. */
+:root{--sheet:#fff;--edge:#c9daed;--chapter:#2266ae;--depth:0 5px 16px #263c6010}
+:root[data-edition=journal]{--sheet:#fffdf7;--edge:#c4d2c6;--chapter:#35675f;--depth:2px 4px 0 #536c5624}
+html body:is(.digging,.exploring) .layout:has(.folio-index){background:transparent;border:0;padding-inline:0}
+html body:has(.folio-index) .layout :is(.panel,#assistant-panel){background:var(--sheet);border:1px solid var(--edge);border-radius:16px;box-shadow:var(--depth);padding:clamp(16px,2vw,28px);margin-bottom:20px}
+body:has(.folio-index) #cards .panel>h2{padding-bottom:13px;border-bottom:1px solid var(--edge);color:var(--chapter)}
+html header select.theme-picker{display:block;position:static;flex:none;margin-inline-start:auto;width:auto;min-width:0;max-width:100%;padding:5px 7px;border-radius:8px;border:1px solid var(--edge);background:var(--sheet);color:var(--chapter);font:500 13px/1.4 "Microsoft YaHei",sans-serif}
+[data-edition=atlas] body:has(.folio-index){background:#f1f6fc;color:#193959}
+[data-edition=atlas] body:has(.folio-index) header{background:#fff;border-color:#cbddf3}
+[data-edition=atlas] .hero:has(.hero-copy){background:#edf5ff;border-color:#bed3ef;box-shadow:0 4px 0 #d8e5f7}
+[data-edition=atlas] .hero .art{background-color:#dbeaff;background-image:repeating-radial-gradient(ellipse at 75% 120%,transparent 0 24px,#8fb4de 25px 26px,transparent 27px 48px),radial-gradient(#83a9d4 1px,transparent 1px);background-size:auto,15px 15px}
+[data-edition=atlas] .hero #intro{background:white;border-color:#c3d7ed}
+[data-edition=atlas] body:has(.folio-index) :is(.reader-bubble,.card-icon,nav button){background:#e6f1ff;color:#215482;border-color:#c8dcf4}
+[data-edition=atlas] nav button[aria-pressed=true]{background:#2169c6!important;color:white!important}
+[data-edition=atlas] #folio-links{border-color:#aacbf0}
+[data-edition=journal] body:has(#sky) main{background:repeating-radial-gradient(ellipse at -22% 105%,transparent 0 26px,#84977b24 27px 28px,transparent 29px 43px),#f7f3e5}
+[data-edition=journal] body:has(#sky) header{background:#fffaf0;border-color:#c4ccbc}
+[data-edition=journal] .sky canvas{filter:none}
+[data-edition=journal] .sky .bubble{border-radius:10px 16px 7px 13px;box-shadow:2px 3px 0 #38554330}
+[data-edition=journal] .stage{background:linear-gradient(0deg,#e9e3c8,transparent)}
+[data-edition=journal] :is(#loader,.return-sky){background:radial-gradient(ellipse at 50% 80%,#eddfbe,transparent 65%),repeating-linear-gradient(0deg,#faf6e7 0 28px,#ede7d4 29px 30px);color:#34564e}
+[data-edition=journal] #loader .brief{background:#fffdf2ed;border:1px solid #cdd4ba;padding:16px 22px;border-radius:8px 16px 9px 13px}
+[data-edition=journal] .return-star{color:#386e60;background:#fff0b7}
+@media(max-width:800px){html header:has(#topic-switch){grid-template-columns:auto 1fr auto auto}html header select.theme-picker{grid-area:1/4;font-size:12px;min-height:32px}html body:has(.folio-index) .layout .panel{margin-bottom:14px;padding:14px}}
+
+[data-edition=journal] .bubble[style]{background:var(--paper-heat,#fbf2d9);color:#483a24;border-color:#c2aa76}
+[data-edition=journal] .bubble[style] small{color:#675738}
+[data-edition=journal] .stage:before{background:#eadabb;border-color:#c9b789;box-shadow:0 0 0 15px #f6eed8,0 0 0 16px #d6c49b}
+[data-edition=journal] .stage form{background:#fffaf0;border-color:#c7b486;box-shadow:0 5px 18px #7a684126}
+[data-edition=journal] .stage form button[type=submit],[data-edition=journal] .stage form button:not(#clear){background:#725c39;color:white}
+[data-edition=journal] .track{background:#e3d5b4}
+[data-edition=journal] .track i{background:linear-gradient(90deg,#cfad65,#886936)}
+[data-edition=journal] .return-star{background:transparent;color:#977739;text-shadow:0 0 18px #dfc789}
+
+[data-edition=journal] header :is(#search,#topics){background:#fffbef;border-color:#c6b891;color:#4d4839}
+[data-edition=journal] header :is(#search,#topics):focus-visible{outline:2px solid #847345;outline-offset:2px}
+[data-edition=journal] #search::placeholder{color:#756d58}
+[data-edition=journal] #intro #timeline .node{background:#f6efd9;color:#433e31;border-color:#d3c39c}
+[data-edition=journal] #intro #timeline .node.active{background:#fff7da;box-shadow:inset 0 -4px #987637}
+[data-edition=journal] #timeline .node :is(time,small,em,span),[data-edition=journal] #when{color:#75603b}
+[data-edition=journal] #quote:not(:empty){background:#f8f2e3;border-color:#bba06a;color:#474336}
+[data-edition=journal] #quote :is(a,small){color:#526347;border-color:#dbcfaf}
+[data-edition=journal] #loader :is(.load-foot,.readout,.brief p){color:#6f6044}
+body:has(#loader:not([hidden])),html:has(#loader:not([hidden])),html:has(.return-sky){overflow:hidden}
+
+/* Reader controls use the same ink and paper as their enclosing edition. */
+html[data-edition]{--reader-ink:#24476b;--reader-action:#215fac;--reader-paper:#f1f6fc;--reader-input:#fff;--reader-line:#c3d5eb}
+html[data-edition=journal]{--reader-ink:#504731;--reader-action:#675531;--reader-paper:#f4edd9;--reader-input:#fffaf0;--reader-line:#cdbf98}
+html[data-edition] #cards h2 .card-icon{background:var(--reader-paper);color:var(--reader-action)}
+html[data-edition] #assistant-panel h2:before{background:var(--reader-action)}
+html[data-edition] .opinion-tools button{color:var(--reader-ink);background:var(--reader-input);border-color:var(--reader-line)}
+html[data-edition] .opinion-tools button[aria-pressed=true],html[data-edition] #ask button{color:white;background:var(--reader-action);border-color:var(--reader-action)}
+html[data-edition] #suggestions:not(:empty){background:var(--reader-paper)}
+html[data-edition] #suggestions .thought,html[data-edition] :is(.thought-controls button,#question){background:var(--reader-input);border-color:var(--reader-line);color:var(--reader-ink)}
+html[data-edition] :is(.thought-copy small,.emotion-count,.evidence-fold summary,#question::placeholder){color:var(--reader-ink)}
+html[data-edition] .thinker:before,html[data-edition] .thinker:after{background:var(--reader-input);border-color:var(--reader-line)}
+html[data-edition] .emotion-stage{background-color:var(--reader-paper)}
+html[data-edition=journal] .emotion-stage{background-image:radial-gradient(#b7a77d36 .8px,transparent 1px);background-size:12px 12px}
+html[data-edition=journal] .emotion-disc{background:var(--pigment,#675d47);border-color:#fff9e9;color:#fffaf0;text-shadow:none}
+[data-label="认同"]{--pigment:#476649}[data-label="观望"]{--pigment:#536777}[data-label="质疑"]{--pigment:#735a72}[data-label="担忧"]{--pigment:#945743}
+[data-label="期待"]{--pigment:#7d632e}[data-label="不看好"]{--pigment:#775643}[data-label="反对"]{--pigment:#884959}[data-label="看法复杂"]{--pigment:#52655e}
+
+html[data-edition]{--compare-a:#edf4fc;--compare-b:#f3f6fb;--reader-muted:#50667e}
+html[data-edition=journal]{--compare-a:#f3efdd;--compare-b:#f6ecdf;--reader-muted:#6a614e}
+html[data-edition] #cards .issue-comparison article{background:var(--compare-a);color:var(--reader-ink)}
+html[data-edition] #cards .issue-comparison article+article{background:var(--compare-b)}
+html[data-edition] :is(#cards,#assistant-panel) blockquote{background:var(--reader-input);border-color:var(--reader-line);color:var(--reader-ink)}
+html[data-edition] #cards :is(.source,summary,.deep-context){color:var(--reader-action)}
+html[data-edition] #cards :is(.source,.analysis-pair,.read-fold,.evidence-card,.reading-fold){border-color:var(--reader-line)}
+html[data-edition] #cards :is(.issue-comparison article small,.byline,.video-stats,summary small){color:var(--reader-muted)}
+html[data-edition] #cards .read-fold>summary:after{border-color:var(--reader-action)}
+html[data-edition] #cards .read-fold>summary:hover{background:var(--reader-paper)}
+html[data-edition] #cards .reader-bubble:after{background:var(--reader-line)}
+html[data-edition] #cards .emotion-replies{background:var(--reader-paper)}
+html[data-edition] :is(button,a,summary,input,select):focus-visible{outline-color:var(--reader-action)}
+html[data-edition] #mobile-tabs{background:var(--reader-paper);border-color:var(--reader-line)}
+html[data-edition] #mobile-tabs button{color:var(--reader-ink)}
+html[data-edition] #mobile-tabs button[aria-pressed=true]{background:var(--reader-action);color:white}
+html[data-edition=journal] :is(#back,#topic-switch,.folio-index a){color:var(--reader-action)}
+
+/* Journal edition: a cover, a dated contents strip and distinct editorial spreads. */
+html[data-edition=journal] body:has(.folio-index){
+  --ink:#263e37;--rule:#c9bea4;--sheet:#fffdf5;--chapter:#345447;
+  background:#ece9df;color:var(--ink)
+}
+[data-edition=journal] .hero:has(.hero-copy){
+  position:relative;isolation:isolate;grid-template-columns:minmax(0,1fr) clamp(105px,14vw,185px);
+  background:#fbf6e7;color:var(--ink);border:1px solid #b4aa8c;
+  border-top:6px solid #395647;border-radius:3px 13px 5px 3px;box-shadow:0 4px #ded8c6,0 5px #bbb39e
+}
+[data-edition=journal] .hero .journal-masthead{
+  grid-area:1/1/2/-1;display:flex;align-items:center;gap:18px;margin:22px 4% 0;color:#62442c;
+  font:700 clamp(18px,2vw,27px)/1.2 KaiTi,STKaiti,serif;letter-spacing:.12em
+}
+.journal-masthead:after{content:'';flex:1;border-bottom:3px double #b9ad8b}
+[data-edition=journal] .hero #stamp{grid-area:3/1;margin:0 0 23px 4.8%;font-size:12px;color:#655e4f}
+[data-edition=journal] .hero #stamp:before{background:#806546;box-shadow:none}
+[data-edition=journal] .hero h1#title{
+  grid-area:2/1;margin:20px 0 18px 4.8%;max-width:29em;color:var(--ink);
+  font:700 clamp(29px,3.35vw,53px)/1.34 "Songti SC","Noto Serif CJK SC",SimSun,serif;letter-spacing:-.035em
+}
+[data-edition=journal] .hero .art{
+  grid-area:2/2/4/3;align-self:end;position:relative;inset:auto;width:100%;height:135px;min-height:0;
+  background:none;clip-path:none;overflow:visible
+}
+[data-edition=journal] .hero .art:before,[data-edition=journal] .hero .art:after{
+  content:"";position:absolute;bottom:13%;left:12%;width:62%;height:16%;transform:skewY(-7deg) rotate(5deg);
+  background:#e2d5ad;border:1px solid #817960;border-radius:2px 3px 8px 3px
+}
+[data-edition=journal] .hero .art:after{bottom:17%;left:15%;transform:rotate(-4deg);background:repeating-linear-gradient(0deg,#fff9e8 0 5px,#e2dcc7 6px 7px)}
+[data-edition=journal] .hero .art img{height:84%;right:33%;bottom:26%;z-index:1;transform:rotate(-3deg)}
+[data-edition=journal] .hero #intro{border-top:1px solid #aa9c7d;background:#fffdf5;padding:16px 4% 18px}
+[data-edition=journal] #intro #timeline{background:repeating-linear-gradient(90deg,#baad892a 0 1px,transparent 1px 14px);border-top:1px solid #ddd2b7;padding-top:10px}
+[data-edition=journal] #intro #timeline .node{border-radius:1px 7px 1px 1px;border-left:2px solid #cabe9c}
+html[data-edition=journal] body:has(.folio-index) .layout .panel{border-radius:3px 9px 5px 3px;box-shadow:0 2px 0 #6a59321a}
+[data-edition=journal] #cards .panel>h2{font-family:"Songti SC",SimSun,serif}
+[data-edition=journal] .folio-index #folio-links a{border-bottom:1px dotted #bfb59d}
+[data-edition=journal] .reading-fold>summary{display:flex;align-items:center;gap:12px;padding-block:14px}
+[data-edition=journal] .reading-fold>summary small{margin-left:auto}
+[data-edition=journal] .reading-fold>summary:before{content:"›";color:#796847}
+[data-edition=journal] .reading-fold[open]>summary:before{transform:rotate(90deg)}
+[data-edition=journal] .emotion-field:has(.emotion-replies:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:12px 24px}
+[data-edition=journal] .emotion-field .emotion-stage{grid-column:1;grid-row:1}
+[data-edition=journal] .emotion-count{grid-column:1/-1;grid-row:2}
+[data-edition=journal] .emotion-replies:not([hidden]){grid-column:2;grid-row:1;max-height:clamp(310px,40vw,440px);overflow:auto;padding:12px 16px}
+html[data-edition=journal] .analysis-pair{display:block;max-width:44rem;margin:0 auto;padding:24px 0}
+html[data-edition=journal] #cards .analysis-pair .reader-bubble{display:inline-block;margin:0 0 14px;padding:5px 12px;border-radius:2px;background:#f3e7bd}
+[data-edition=journal] .analysis-pair .reader-bubble:after{display:none}
+[data-edition=journal] .analysis-copy p{line-height:1.9}
+html[data-edition=journal] #cards .issue-comparison article{border-top:3px solid #728976;border-radius:0 0 6px 6px}
+html[data-edition=journal] #cards .issue-comparison article+article{border-color:#ae8a66}
+[data-edition=journal] #loader .brief{border:0;border-top:4px solid #45604d;border-bottom:1px solid #b8aa8b;border-radius:0;padding:22px 0;background:transparent}
+@media(min-width:1000px){
+ html[data-edition=journal] body.exploring #cards{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0 18px;align-items:start}
+ html[data-edition=journal] body.exploring #cards>.panel:nth-child(-n+2){grid-column:auto}
+}
+@media(max-width:800px){
+ [data-edition=journal] .hero:has(.hero-copy){grid-template-columns:minmax(0,1fr) 60px}
+ [data-edition=journal] .hero .journal-masthead{margin:13px 16px 0}
+ [data-edition=journal] .hero h1#title{grid-column:1/-1;margin:14px 16px 10px;font-size:clamp(23px,5.7vw,32px)}
+ [data-edition=journal] .hero .art{grid-area:3/2;width:55px;height:40px}
+ [data-edition=journal] .hero #stamp{margin:0 0 12px 16px}
+ [data-edition=journal] .hero #intro{padding:12px 14px}
+ [data-edition=journal] .emotion-field:has(.emotion-replies:not([hidden])){display:flex;flex-direction:column;align-items:stretch;gap:6px}
+ [data-edition=journal] .emotion-replies:not([hidden]){max-height:none}
+}
+
+/* Carry the journal cover's typography and binding through discovery and navigation. */
+[data-edition=journal] body:has(#sky) main>h1,
+[data-edition=journal] #loader .brief h2{
+  font-family:"Songti SC","Noto Serif CJK SC",SimSun,serif;color:#263e37;letter-spacing:-.035em
+}
+[data-edition=journal] body:has(#sky) header{border-bottom:3px double #aa9c7d;background:#fffdf5}
+[data-edition=journal] .stage form{border-radius:12px 18px 12px 6px}
+[data-edition=journal] .return-sky{border-top:5px solid #395647}
