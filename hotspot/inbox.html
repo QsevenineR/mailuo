@@ -16,6 +16,17 @@
 #mail-follow{display:block;margin:6px 0 4px;font-size:14px}
 #mail-dialog{width:min(400px,90vw);max-height:75vh;border:0;border-radius:14px;padding:22px;background:var(--reader-input,white);color:var(--reader-ink,#234)}
 #mail-dialog::backdrop{background:#152b394a}
+@media(prefers-reduced-motion:no-preference){
+ #mail-dialog[open]{animation:mail-arrive .36s cubic-bezier(.2,.75,.25,1) both}
+ #mail-dialog[open]::backdrop{animation:mail-shade .32s ease-out both}
+ #mail-dialog[data-closing]{animation:mail-leave .2s ease-in both}
+ #mail-dialog[data-closing]::backdrop{animation:mail-unshade .2s ease-in both}
+ #mail-list:not([hidden]){animation:mail-arrive .22s ease-out both;transform-origin:top right}
+}
+@keyframes mail-arrive{from{opacity:0;transform:translateY(9px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes mail-leave{to{opacity:0;transform:translateY(5px) scale(.99)}}
+@keyframes mail-shade{from{opacity:0}to{opacity:1}}
+@keyframes mail-unshade{to{opacity:0}}
 @media(max-width:800px){header:has(#topic-switch) #mail-account{grid-area:1/5}html header:has(#topic-switch):has(#mail-account){grid-template-columns:auto minmax(0,1fr) auto auto auto;gap:3px}#mail-bell{width:32px;height:34px}#mail-list{position:fixed;top:48px;right:8px}}
 </style>
 <script>
@@ -35,7 +46,15 @@
  follow.id='mail-follow';follow.type='button';if(id)document.querySelector('#intro')?.prepend(follow);
  const dialog=document.createElement('dialog');dialog.id='mail-dialog';dialog.setAttribute('aria-labelledby','mail-heading');
  dialog.innerHTML='<strong id="mail-heading">你关注的专题有新进展</strong><div class="mail-items"></div><button class="mail-action" type="button">稍后再看</button>';
- document.body.append(dialog);dialog.querySelector('button').onclick=()=>dialog.close();
+ document.body.append(dialog);
+ async function dismiss(){
+  if(!dialog.open||dialog.hasAttribute('data-closing'))return;
+  dialog.setAttribute('data-closing','');
+  await Promise.allSettled(dialog.getAnimations().map(animation=>animation.finished));
+  dialog.close();dialog.removeAttribute('data-closing');
+ }
+ dialog.querySelector('button').onclick=dismiss;
+ dialog.oncancel=e=>{e.preventDefault();dismiss()};
  let state={},timer;
  function open(value){clearTimeout(timer);list.hidden=!value;bell.setAttribute('aria-expanded',String(value))}
  function delayed(){timer=setTimeout(()=>{if(!host.matches(':hover')&&!host.contains(document.activeElement))open(false)},160)}
