@@ -166,7 +166,7 @@ html[data-edition=journal] body:has(.folio-index) .layout .panel{border-radius:3
 [data-edition=journal] .emotion-field:has(.emotion-replies:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:12px 24px}
 [data-edition=journal] .emotion-field .emotion-stage{grid-column:1;grid-row:1}
 [data-edition=journal] .emotion-count{grid-column:1/-1;grid-row:2}
-[data-edition=journal] .emotion-replies:not([hidden]){grid-column:2;grid-row:1;max-height:clamp(310px,40vw,440px);overflow:auto;padding:12px 16px}
+[data-edition=journal] .emotion-replies:not([hidden]){grid-column:2;grid-row:1;max-height:none;overflow:visible;padding:12px 16px}
 html[data-edition=journal] .analysis-pair{display:block;max-width:44rem;margin:0 auto;padding:24px 0}
 html[data-edition=journal] #cards .analysis-pair .reader-bubble{display:inline-block;margin:0 0 14px;padding:5px 12px;border-radius:2px;background:#f3e7bd}
 [data-edition=journal] .analysis-pair .reader-bubble:after{display:none}
@@ -197,3 +197,12 @@ html[data-edition=journal] #cards .issue-comparison article+article{border-color
 [data-edition=journal] body:has(#sky) header{border-bottom:3px double #aa9c7d;background:#fffdf5}
 [data-edition=journal] .stage form{border-radius:12px 18px 12px 6px}
 [data-edition=journal] .return-sky{border-top:5px solid #395647}
+
+header .mailuo-brand-icon{display:inline-block;width:36px;height:36px;vertical-align:middle;object-fit:contain;flex:none}
+header b .mailuo-brand-icon{margin-right:9px}
+
+#cards .emotion-replies .source:is(:hover,:focus-visible){background:transparent;color:inherit;text-decoration:underline;text-underline-offset:3px}
+.comment-fold>summary{list-style:none;cursor:pointer;width:fit-content;padding:10px 0;font-size:14px;color:var(--reader-action)}
+.comment-fold>summary::-webkit-details-marker{display:none}
+.comment-fold>summary::after{content:"";display:inline-block;margin:0 4px 3px 8px;width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.comment-fold[open]>summary::after{transform:rotate(225deg);vertical-align:-4px}

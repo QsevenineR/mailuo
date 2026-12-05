@@ -26,7 +26,7 @@
  header.append(host);
  const loginLink=document.createElement('a');loginLink.id='mail-login';loginLink.textContent='知乎登录';
  host.prepend(loginLink);
- const status=document.createElement('small');status.id='mail-status';status.textContent='知乎已登录';status.hidden=true;
+ const status=document.createElement('small');status.id='mail-status';status.setAttribute('aria-label','知乎账号');status.hidden=true;
  const logout=document.createElement('button');logout.type='button';logout.id='mail-logout';logout.className='mail-action';logout.textContent='退出登录';logout.hidden=true;
  host.prepend(status,logout);
  const bell=host.querySelector('#mail-bell'),list=host.querySelector('#mail-list'),items=list.querySelector('.mail-items'),msg=list.querySelector('p'),action=list.querySelector('.mail-action');
@@ -61,6 +61,9 @@
  async function refresh(){
   state=await api('inbox');renderItems(items);
   loginLink.hidden=state.signedIn||state.enabled===false;
+  status.textContent=state.displayName||'知乎用户';
+  status.title=state.displayName||'重新登录后显示知乎昵称';
+  status.setAttribute('aria-label','知乎账号：'+status.textContent);
   status.hidden=logout.hidden=!state.signedIn;
   const unread=!!state.messages?.length;
   bell.toggleAttribute('data-unread',unread);bell.setAttribute('aria-label',unread?'专题更新，有未读消息':'专题更新');

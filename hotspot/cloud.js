@@ -161,6 +161,7 @@ exports.main=async event=>{
  if(method==='GET'){
   const raw=event.queryStringParameters||event.queryString||{};
   const query=typeof raw==='string'?Object.fromEntries(new URLSearchParams(raw)):raw;
+  if(query.asset==='brand')return {isBase64Encoded:true,statusCode:200,headers:{'Content-Type':'image/png','Cache-Control':'public, max-age=3600'},body:fs.readFileSync(__dirname+'/favicon.png').toString('base64')};
   if(query.asset==='field-cover')return reply('image/svg+xml',assets('field-cover.svg'));
   if(query.asset==='topic-worker')return reply('application/javascript',assets('topic-worker.js'));
   if(query.classic==='1')return page?reply('text/html',page):reply('text/plain','此部署未加载历史演示。',404);

@@ -48,9 +48,10 @@ async function route(event,action,query){
    if(!profile.ok)return reject();
    const info=await profile.json(),user=info.data||info;
    if(typeof user.hash_id!=='string'||!user.hash_id)return reject();
+   const displayName=typeof user.fullname==='string'?user.fullname.trim():'';
    const sid=token(),owner=crypto.createHmac('sha256',key).update(user.hash_id).digest('hex');
    const ttl=Math.min(Number(auth.expires_in)||3600,7*86400);
-   await put(root+'sessions/'+digest(sid),{owner,until:Date.now()+ttl*1000});
+   await put(root+'sessions/'+digest(sid),{owner,displayName,until:Date.now()+ttl*1000});
    const back=new URLSearchParams({login:'welcome'});
    if(flow.topic){back.set('topic',flow.topic);if(flow.follow)back.set('follow','1')}
    return jump(base.pathname+'?'+back,cookie('ml_session',sid,ttl));
@@ -69,7 +70,7 @@ async function route(event,action,query){
    const follows=Array.isArray(previous.topics)?{}:previous.topics;
    if(action==='inbox'){
      const messages=index.filter(t=>Object.hasOwn(follows,t.id)&&t.progress?.at>follows[t.id]).map(t=>({id:t.id,title:t.title,node:t.progress.node,at:t.progress.at,progressTitle:t.progress.title})).sort((a,b)=>b.at-a.at);
-     return result(200,{signedIn:true,enabled,following:Object.keys(follows),messages});
+     return result(200,{signedIn:true,enabled,displayName:session.displayName||'',following:Object.keys(follows),messages});
    }
    const t=index.find(t=>t.id===query.topic);
    if(!t||!topicId.test(t.id))return result(404,{error:'专题未找到'});
