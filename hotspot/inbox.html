@@ -38,11 +38,13 @@
  const loginLink=document.createElement('a');loginLink.id='mail-login';loginLink.textContent='知乎登录';
  host.prepend(loginLink);
  const status=document.createElement('small');status.id='mail-status';status.setAttribute('aria-label','知乎账号');status.hidden=true;
+ const syncName=document.createElement('a');syncName.textContent='同步知乎昵称';syncName.hidden=true;
  const logout=document.createElement('button');logout.type='button';logout.id='mail-logout';logout.className='mail-action';logout.textContent='退出登录';logout.hidden=true;
- host.prepend(status,logout);
+ host.prepend(status,syncName,logout);
  const bell=host.querySelector('#mail-bell'),list=host.querySelector('#mail-list'),items=list.querySelector('.mail-items'),msg=list.querySelector('p'),action=list.querySelector('.mail-action');
  const query=new URLSearchParams(location.search),id=query.get('topic'),follow=document.createElement('button');
  loginLink.href=url('login',id?{topic:id}:{});
+ syncName.href=loginLink.href;
  follow.id='mail-follow';follow.type='button';if(id)document.querySelector('#intro')?.prepend(follow);
  const dialog=document.createElement('dialog');dialog.id='mail-dialog';dialog.setAttribute('aria-labelledby','mail-heading');
  dialog.innerHTML='<strong id="mail-heading">你关注的专题有新进展</strong><div class="mail-items"></div><button class="mail-action" type="button">稍后再看</button>';
@@ -55,7 +57,7 @@
  }
  dialog.querySelector('button').onclick=dismiss;
  dialog.oncancel=e=>{e.preventDefault();dismiss()};
- let state={},timer;
+ let state={},timer,revision=0;
  function open(value){clearTimeout(timer);list.hidden=!value;bell.setAttribute('aria-expanded',String(value))}
  function delayed(){timer=setTimeout(()=>{if(!host.matches(':hover')&&!host.contains(document.activeElement))open(false)},160)}
  bell.onclick=()=>open(list.hidden);
@@ -66,7 +68,7 @@
  host.onkeydown=e=>{if(e.key==='Escape'){open(false);bell.focus()}};
  function url(name,params={}){return location.pathname+'?'+new URLSearchParams({account:name,...params})}
  async function api(name,params={},post=false){
-  const r=await fetch(url(name,params),post?{method:'POST',headers:{'X-Mailuo-Action':'1'}}:{cache:'no-store'});
+  const r=await fetch(url(name,params),{cache:'no-store',credentials:'same-origin',referrerPolicy:'same-origin',...(post?{method:'POST',headers:{'X-Mailuo-Action':'1'}}:{})});
   if(!r.ok)throw Error();return r.json()
  }
  function renderItems(container){
@@ -78,12 +80,18 @@
   }
  }
  async function refresh(){
-  state=await api('inbox');renderItems(items);
+  const current=++revision,next=await api('inbox');
+  if(current===revision)render(next);
+ }
+ function render(next){
+  state=next;renderItems(items);
   loginLink.hidden=state.signedIn||state.enabled===false;
-  status.textContent=state.displayName||'知乎用户';
-  status.title=state.displayName||'重新登录后显示知乎昵称';
+  status.textContent=state.displayName||'';
+  status.title=status.textContent;
   status.setAttribute('aria-label','知乎账号：'+status.textContent);
-  status.hidden=logout.hidden=!state.signedIn;
+  logout.hidden=!state.signedIn;
+  status.hidden=!state.signedIn||!state.displayName;
+  syncName.hidden=!state.signedIn||!!state.displayName;
   const unread=!!state.messages?.length;
   bell.toggleAttribute('data-unread',unread);bell.setAttribute('aria-label',unread?'专题更新，有未读消息':'专题更新');
   msg.textContent=state.signedIn?(unread?'':'关注的专题暂无新进展。'):(state.enabled?'登录后可接收关注专题的新进展。':'知乎登录暂未开放。');
@@ -99,10 +107,10 @@
  };
  action.onclick=()=>login(false);
  logout.onclick=async()=>{
-  logout.disabled=true;
-  try{await api('logout',{},true);await refresh();open(false);loginLink.focus()}
+  logout.disabled=true;logout.textContent='正在退出…';
+  try{const next=await api('logout',{},true);++revision;render(next);open(false);loginLink.focus()}
   catch{open(true);msg.textContent='退出状态未确认，请刷新查看。'}
-  finally{logout.disabled=false}
+  finally{logout.disabled=false;logout.textContent='退出登录'}
  };
  async function init(){
   await refresh();

@@ -46,10 +46,11 @@ async function route(event,action,query){
    if(!auth.access_token)return reject();
    const profile=await fetch('https://openapi.zhihu.com/user',{headers:{Authorization:'Bearer '+auth.access_token},signal:AbortSignal.timeout(8000)});
    if(!profile.ok)return reject();
-   const info=await profile.json(),user=info.data||info;
-   if(typeof user.hash_id!=='string'||!user.hash_id)return reject();
-   const displayName=typeof user.fullname==='string'?user.fullname.trim():'';
-   const sid=token(),owner=crypto.createHmac('sha256',key).update(user.hash_id).digest('hex');
+   const info=await profile.json(),user=info.data||info.Data||info.user||info;
+   const hash=user.hash_id||user.HashId;
+   if(typeof hash!=='string'||!hash)return reject();
+   const displayName=[user.fullname,user.Fullname,user.name,user.nickname].find(v=>typeof v==='string'&&v.trim())?.trim()||'';
+   const sid=token(),owner=crypto.createHmac('sha256',key).update(hash).digest('hex');
    const ttl=Math.min(Number(auth.expires_in)||3600,7*86400);
    await put(root+'sessions/'+digest(sid),{owner,displayName,until:Date.now()+ttl*1000});
    const back=new URLSearchParams({login:'welcome'});
@@ -58,11 +59,15 @@ async function route(event,action,query){
  }
  const path=root+'sessions/'+digest(cookies.ml_session||'');
  const session=enabled&&/^[a-f0-9]{64}$/.test(cookies.ml_session||'')?await get(path):{};
- if(!session.owner||!(session.until>Date.now()))return result(action==='inbox'?200:401,{signedIn:false,enabled});
  if(action!=='inbox'||method!=='GET'){
-   if(method!=='POST'||headers.origin!==base.origin||headers['x-mailuo-action']!=='1')return result(403,{});
+   const sameOrigin=(base&&headers.origin===base.origin)||headers['sec-fetch-site']==='same-origin';
+   if(method!=='POST'||!sameOrigin||headers['x-mailuo-action']!=='1')return result(403,{});
  }
- if(action==='logout'){await put(path,{until:0});return result(200,{ok:true},{'Set-Cookie':cookie('ml_session','',0)})}
+ if(action==='logout'){
+   if(session.owner&&session.until>Date.now())await put(path,{until:0});
+   return result(200,{ok:true,signedIn:false,enabled},{'Set-Cookie':cookie('ml_session','',0)});
+ }
+ if(!session.owner||!(session.until>Date.now()))return result(action==='inbox'?200:401,{signedIn:false,enabled});
  const index=(await storage('GET')).topics;
  const userPath=root+'follows/'+session.owner;
  for(let i=0;i<6;i++){
